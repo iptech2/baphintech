@@ -5,6 +5,7 @@ import {
   registerUser,
   loginUser,
   getCurrentUser,
+  deleteAccount,
 } from "../controllers/authController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -15,7 +16,8 @@ const router = express.Router();
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 
-// Protected route
+// Protected routes
 router.get("/me", protect, getCurrentUser);
+router.delete("/delete-account", protect, deleteAccount);
 
 export default router;

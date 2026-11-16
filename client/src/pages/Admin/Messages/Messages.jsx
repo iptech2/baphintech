@@ -10,6 +10,7 @@ import {
   FaTrash,
   FaTimes,
   FaSync,
+  FaPaperPlane,
 } from "react-icons/fa";
 import api from "../../../services/api";
 
@@ -28,9 +29,13 @@ function Messages() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [adminNotes, setAdminNotes] = useState("");
+  const [replyText, setReplyText] = useState("");
+
   const [actionLoading, setActionLoading] = useState(false);
+  const [replyLoading, setReplyLoading] = useState(false);
 
   const fetchMessages = async () => {
     try {
@@ -42,6 +47,7 @@ function Messages() {
       });
 
       setMessages(response.data.messages || []);
+
       setStats(
         response.data.stats || {
           total: 0,
@@ -68,12 +74,16 @@ function Messages() {
   const openMessage = async (id) => {
     try {
       setError("");
+      setSuccess("");
+
       const response = await api.get(`/messages/admin/${id}`);
+      const message = response.data.message;
 
-      setSelectedMessage(response.data.message);
-      setAdminNotes(response.data.message.adminNotes || "");
+      setSelectedMessage(message);
+      setAdminNotes(message.adminNotes || "");
+      setReplyText("");
 
-      if (response.data.message.status === "new") {
+      if (message.status === "new") {
         setMessages((previous) =>
           previous.map((item) =>
             item._id === id ? { ...item, status: "read" } : item
@@ -105,7 +115,11 @@ function Messages() {
       );
 
       setSuccess(response.data.message || "Message updated.");
-      setSelectedMessage(response.data.data);
+
+      if (response.data.data) {
+        setSelectedMessage(response.data.data);
+      }
+
       await fetchMessages();
     } catch (err) {
       setError(
@@ -113,6 +127,57 @@ function Messages() {
       );
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const sendReply = async () => {
+    if (!selectedMessage) return;
+
+    if (!replyText.trim()) {
+      setError("Please enter a reply before sending.");
+      return;
+    }
+
+    try {
+      setReplyLoading(true);
+      setError("");
+      setSuccess("");
+
+      const response = await api.post(
+        `/messages/admin/${selectedMessage._id}/reply`,
+        {
+          reply: replyText.trim(),
+        }
+      );
+
+      const updatedMessage =
+        response.data.data ||
+        response.data.updatedMessage;
+
+      if (updatedMessage) {
+        setSelectedMessage(updatedMessage);
+        setAdminNotes(updatedMessage.adminNotes || "");
+      } else {
+        // Refresh the message details if the API returns
+        // a success response without the updated message.
+        const refreshed = await api.get(
+          `/messages/admin/${selectedMessage._id}`
+        );
+
+        setSelectedMessage(refreshed.data.message);
+      }
+
+      setReplyText("");
+      setSuccess("Your email reply was sent successfully.");
+
+      await fetchMessages();
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Failed to send reply. Please check your email configuration."
+      );
+    } finally {
+      setReplyLoading(false);
     }
   };
 
@@ -132,6 +197,7 @@ function Messages() {
 
       setSelectedMessage(null);
       setSuccess("Message deleted successfully.");
+
       await fetchMessages();
     } catch (err) {
       setError(
@@ -228,6 +294,7 @@ function Messages() {
       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:flex-row">
         <div className="relative flex-1">
           <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+
           <input
             type="text"
             value={search}
@@ -266,19 +333,13 @@ function Messages() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {loading ? (
                 <tr>
-                  <td
-                    colSpan="5"
-                    className="px-5 py-10 text-center text-slate-500"
-                  >
+                  <td colSpan="5" className="px-5 py-10 text-center text-slate-500">
                     Loading messages...
                   </td>
                 </tr>
               ) : messages.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan="5"
-                    className="px-5 py-10 text-center text-slate-500"
-                  >
+                  <td colSpan="5" className="px-5 py-10 text-center text-slate-500">
                     No messages found.
                   </td>
                 </tr>
@@ -399,15 +460,85 @@ function Messages() {
               </div>
 
               <div>
-                <p className="mb-2 text-xs text-slate-500">Message</p>
+                <p className="mb-2 text-xs text-slate-500">Original Message</p>
                 <div className="whitespace-pre-wrap rounded-lg bg-slate-50 p-4 text-sm leading-7 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                   {selectedMessage.message}
                 </div>
               </div>
 
+              {/* Previous email replies */}
+              <div className="space-y-3">
+                <h3 className="font-semibold text-slate-900 dark:text-white">
+                  Reply History ({selectedMessage.replies?.length || 0})
+                </h3>
+
+                {selectedMessage.replies?.length > 0 ? (
+                  selectedMessage.replies.map((reply) => (
+                    <div
+                      key={reply._id || reply.sentAt}
+                      className="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-900/20"
+                    >
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-green-700 dark:text-green-300">
+                          <FaReply className="mr-1 inline" />
+                          Email reply sent
+                        </span>
+
+                        <span className="text-xs text-slate-500">
+                          {reply.sentAt
+                            ? new Date(reply.sentAt).toLocaleString()
+                            : ""}
+                        </span>
+                      </div>
+
+                      <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700 dark:text-slate-200">
+                        {reply.message}
+                      </p>
+                    </div>
+                  ))
+                ) : (
+                  <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500 dark:bg-slate-800">
+                    No replies have been sent yet.
+                  </p>
+                )}
+              </div>
+
+              {/* Compose email reply */}
+              <div className="space-y-3 rounded-xl border border-blue-200 p-4 dark:border-blue-900">
+                <div>
+                  <h3 className="font-semibold text-slate-900 dark:text-white">
+                    Reply to {selectedMessage.name}
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-500">
+                    This reply will be emailed to {selectedMessage.email}.
+                  </p>
+                </div>
+
+                <textarea
+                  rows="5"
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder="Write your response here..."
+                  disabled={replyLoading}
+                  className="w-full rounded-lg border border-slate-200 bg-white p-3 text-sm outline-none focus:border-blue-500 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                />
+
+                <div className="flex justify-end">
+                  <button
+                    onClick={sendReply}
+                    disabled={replyLoading || !replyText.trim()}
+                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <FaPaperPlane />
+                    {replyLoading ? "Sending..." : "Send Email Reply"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Internal admin notes */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                  Admin Notes
+                  Admin Notes (Internal)
                 </label>
 
                 <textarea

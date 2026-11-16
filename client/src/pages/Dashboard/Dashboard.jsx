@@ -1,3 +1,4 @@
+
 import { motion } from "framer-motion";
 import {
   FaProjectDiagram,
@@ -10,20 +11,20 @@ import { Link } from "react-router-dom";
 function Dashboard() {
   const stats = [
     {
-      title: "My Projects",
-      value: "0",
+      title: "BONETECH Projects",
+      value: "Explore",
       icon: FaProjectDiagram,
       link: "/projects",
     },
     {
-      title: "Profile",
+      title: "My Profile",
       value: "View",
       icon: FaUser,
       link: "/profile",
     },
     {
       title: "Consultations",
-      value: "0",
+      value: "Request",
       icon: FaComments,
       link: "/contact",
     },
@@ -37,21 +38,25 @@ function Dashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <p className="text-sm font-semibold uppercase tracking-wider text-blue-600">
-            Dashboard
+          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-blue-600">
+            BONETECH Dashboard
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white md:text-4xl">
-            Welcome to Baphin Tech
+          <h1 className="mt-3 text-3xl font-bold text-slate-900 dark:text-white md:text-4xl">
+            Welcome to BONETECH
           </h1>
 
-          <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
-            Manage your profile, projects and consultation requests from your
-            dashboard.
+          <p className="mt-3 text-sm font-semibold uppercase tracking-widest text-blue-600">
+            Innovate • Develop • Transform
+          </p>
+
+          <p className="mt-4 max-w-2xl leading-7 text-slate-600 dark:text-slate-400">
+            Explore projects showcased by BONETECH, manage your
+            account and connect with us for digital solutions.
           </p>
         </motion.div>
 
-        {/* Stats */}
+        {/* Dashboard Cards */}
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
@@ -94,19 +99,23 @@ function Dashboard() {
             Quick Actions
           </h2>
 
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            Access your account and explore BONETECH services.
+          </p>
+
           <div className="mt-6 flex flex-wrap gap-4">
             <Link
               to="/profile"
               className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
-              Manage Profile
+              View My Profile
             </Link>
 
             <Link
               to="/projects"
               className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-600 hover:text-blue-600 dark:border-slate-700 dark:text-slate-200"
             >
-              View Projects
+              Explore BONETECH Projects
             </Link>
 
             <Link
@@ -116,6 +125,26 @@ function Dashboard() {
               Request Consultation
             </Link>
           </div>
+        </div>
+
+        {/* Brand Banner */}
+        <div className="mt-10 rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-800 p-8 text-white">
+          <h2 className="text-2xl font-bold">
+            Build. Innovate. Grow.
+          </h2>
+
+          <p className="mt-3 max-w-2xl leading-7 text-blue-100">
+            BONETECH — Baphin Open Network Entrepreneur. Turning ideas into
+            practical digital solutions through technology.
+          </p>
+
+          <Link
+            to="/services"
+            className="mt-6 inline-flex items-center gap-3 font-semibold text-white transition hover:gap-4"
+          >
+            Explore Our Services
+            <FaArrowRight />
+          </Link>
         </div>
       </div>
     </section>

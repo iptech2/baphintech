@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   FaArrowLeft,
@@ -9,6 +9,7 @@ import {
   FaCode,
   FaCopy,
   FaCheck,
+  FaRedo,
 } from "react-icons/fa";
 
 import api from "../../services/api";
@@ -21,50 +22,62 @@ function ProjectDetails() {
   const [error, setError] = useState("");
   const [copiedIndex, setCopiedIndex] = useState(null);
 
-  useEffect(() => {
-    const fetchProject = async () => {
-      try {
-        setLoading(true);
-        setError("");
+  // Fetch project details
+  const fetchProject = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-        const response = await api.get(`/projects/${id}`);
-        setProject(response.data.project);
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            "Unable to load project details."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
+      const response = await api.get(`/projects/${id}`);
+      setProject(response.data.project || null);
+    } catch (err) {
+      console.error("Project details loading error:", err);
 
-    fetchProject();
+      setError(
+        err.response?.data?.message ||
+          "Unable to load project details. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
 
+  useEffect(() => {
+    fetchProject();
+  }, [fetchProject]);
+
+  // Copy code examples
   const copyCode = async (code, index) => {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(code || "");
       setCopiedIndex(index);
-      window.setTimeout(() => setCopiedIndex(null), 2000);
+
+      window.setTimeout(() => {
+        setCopiedIndex((current) =>
+          current === index ? null : current
+        );
+      }, 2000);
     } catch {
       setError("Unable to copy code. Please copy it manually.");
     }
   };
 
+  // Loading state
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="text-center">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
-          <p className="mt-4 text-sm text-slate-500">
-            Loading project details...
+
+          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+            Loading BONETECH project details...
           </p>
         </div>
       </div>
     );
   }
 
+  // Error or missing project
   if (error || !project) {
     return (
       <section className="flex min-h-[60vh] items-center justify-center bg-slate-50 px-6 dark:bg-slate-950">
@@ -75,17 +88,30 @@ function ProjectDetails() {
             Project Not Available
           </h2>
 
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="mt-3 text-sm leading-7 text-slate-500 dark:text-slate-400">
             {error || "We could not find this project."}
           </p>
 
-          <Link
-            to="/projects"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            <FaArrowLeft />
-            Back to Projects
-          </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {error && (
+              <button
+                type="button"
+                onClick={fetchProject}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <FaRedo />
+                Try Again
+              </button>
+            )}
+
+            <Link
+              to="/projects"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              <FaArrowLeft />
+              Back to Projects
+            </Link>
+          </div>
         </div>
       </section>
     );
@@ -93,21 +119,26 @@ function ProjectDetails() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      {/* Header */}
-      <section className="bg-slate-950 px-6 py-12 text-white">
-        <div className="mx-auto max-w-7xl">
+      {/* ================= PROJECT HEADER ================= */}
+      <section className="relative overflow-hidden bg-slate-950 px-6 py-12 text-white sm:py-16">
+        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-blue-600/20 blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-indigo-600/20 blur-3xl" />
+
+        <div className="relative mx-auto max-w-7xl">
           <Link
             to="/projects"
-            className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white"
+            className="inline-flex items-center gap-2 text-sm text-slate-300 transition hover:text-white"
           >
             <FaArrowLeft />
             Back to Projects
           </Link>
 
-          <div className="mt-8">
-            <p className="text-sm font-bold uppercase tracking-widest text-blue-400">
-              {project.category}
-            </p>
+          <div className="mt-10">
+            {project.category && (
+              <p className="text-sm font-bold uppercase tracking-widest text-blue-400">
+                {project.category}
+              </p>
+            )}
 
             <h1 className="mt-4 text-3xl font-extrabold sm:text-5xl">
               {project.title}
@@ -122,8 +153,8 @@ function ProjectDetails() {
                 <a
                   href={project.githubUrl}
                   target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-200"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-200"
                 >
                   <FaGithub />
                   GitHub Repository
@@ -134,8 +165,8 @@ function ProjectDetails() {
                 <a
                   href={project.liveDemoUrl}
                   target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
                 >
                   <FaExternalLinkAlt />
                   Live Demo
@@ -146,22 +177,27 @@ function ProjectDetails() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-7xl space-y-12 px-6 py-12">
-        {/* Cover image */}
+      <main className="mx-auto max-w-7xl space-y-14 px-6 py-12">
+        {/* ================= COVER IMAGE ================= */}
         {project.coverImage && (
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <img
               src={project.coverImage}
               alt={project.title}
+              loading="lazy"
               className="max-h-[550px] w-full object-cover"
             />
           </div>
         )}
 
-        {/* Description and technologies */}
+        {/* ================= DESCRIPTION ================= */}
         <div className="grid gap-10 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
+              Project Overview
+            </p>
+
+            <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
               About This Project
             </h2>
 
@@ -170,28 +206,39 @@ function ProjectDetails() {
             </p>
           </div>
 
+          {/* Technologies */}
           <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white">
               Technologies Used
             </h3>
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              {(project.technologies || []).map((technology, index) => (
-                <span
-                  key={`${technology}-${index}`}
-                  className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-                >
-                  {technology}
-                </span>
-              ))}
-            </div>
+            {project.technologies?.length > 0 ? (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {project.technologies.map((technology, index) => (
+                  <span
+                    key={`${technology}-${index}`}
+                    className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                  >
+                    {technology}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 text-sm text-slate-500">
+                No technologies listed.
+              </p>
+            )}
           </aside>
         </div>
 
-        {/* Features */}
+        {/* ================= FEATURES ================= */}
         {project.features?.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
+              What It Offers
+            </p>
+
+            <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
               Key Features
             </h2>
 
@@ -199,11 +246,12 @@ function ProjectDetails() {
               {project.features.map((feature, index) => (
                 <div
                   key={index}
-                  className="rounded-xl border border-slate-200 bg-white p-5 text-sm leading-6 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                  className="rounded-xl border border-slate-200 bg-white p-5 text-sm leading-6 text-slate-700 transition hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                 >
-                  <span className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 font-bold text-blue-600 dark:bg-blue-950 dark:text-blue-300">
+                  <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100 font-bold text-blue-600 dark:bg-blue-950 dark:text-blue-300">
                     {index + 1}
                   </span>
+
                   {feature}
                 </div>
               ))}
@@ -211,10 +259,14 @@ function ProjectDetails() {
           </section>
         )}
 
-        {/* Screenshots */}
+        {/* ================= SCREENSHOTS ================= */}
         {project.screenshots?.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
+              Visual Preview
+            </p>
+
+            <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
               Project Screenshots
             </h2>
 
@@ -228,7 +280,7 @@ function ProjectDetails() {
                     src={screenshot}
                     alt={`${project.title} screenshot ${index + 1}`}
                     loading="lazy"
-                    className="w-full object-cover"
+                    className="w-full object-cover transition duration-300 hover:scale-[1.02]"
                   />
                 </div>
               ))}
@@ -236,12 +288,13 @@ function ProjectDetails() {
           </section>
         )}
 
-        {/* Code examples */}
+        {/* ================= CODE EXAMPLES ================= */}
         {project.codeExamples?.length > 0 && (
           <section>
             <div className="mb-7">
               <div className="flex items-center gap-3">
                 <FaCode className="text-2xl text-blue-600" />
+
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
                   Code Examples
                 </h2>
@@ -264,17 +317,20 @@ function ProjectDetails() {
                         {example.title || `Code Example ${index + 1}`}
                       </h3>
 
-                      <p className="mt-1 text-xs uppercase tracking-wider text-blue-600">
-                        {example.language}
-                      </p>
+                      {example.language && (
+                        <p className="mt-1 text-xs uppercase tracking-wider text-blue-600">
+                          {example.language}
+                        </p>
+                      )}
                     </div>
 
                     <button
                       type="button"
                       onClick={() => copyCode(example.code, index)}
-                      className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                      className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                     >
                       {copiedIndex === index ? <FaCheck /> : <FaCopy />}
+
                       {copiedIndex === index ? "Copied" : "Copy Code"}
                     </button>
                   </div>
@@ -294,11 +350,11 @@ function ProjectDetails() {
           </section>
         )}
 
-        {/* Bottom navigation */}
+        {/* ================= BOTTOM NAVIGATION ================= */}
         <div className="border-t border-slate-200 pt-8 dark:border-slate-800">
           <Link
             to="/projects"
-            className="inline-flex items-center gap-2 font-semibold text-blue-600 hover:text-blue-700"
+            className="inline-flex items-center gap-2 font-semibold text-blue-600 transition hover:gap-3 hover:text-blue-700"
           >
             <FaArrowLeft />
             Explore More Projects

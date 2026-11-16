@@ -22,6 +22,7 @@ import Dashboard from "./pages/Dashboard/Dashboard";
 import Profile from "./pages/Profile/Profile";
 import ProjectDetails from "./pages/Projects/ProjectDetails";
 import CodeLibrary from "./pages/CodeLibrary/CodeLibrary";
+import MyMessages from "./pages/Messages/MyMessages";
 
 // Admin pages
 import AdminDashboard from "./pages/Admin/AdminDashboard";
@@ -41,70 +42,130 @@ function App() {
       {/* Public pages */}
       <Route
         path="/"
-        element={<MainLayout><Home /></MainLayout>}
+        element={
+          <MainLayout>
+            <Home />
+          </MainLayout>
+        }
       />
 
       <Route
         path="/about"
-        element={<MainLayout><About /></MainLayout>}
+        element={
+          <MainLayout>
+            <About />
+          </MainLayout>
+        }
       />
 
       <Route
         path="/services"
-        element={<MainLayout><Services /></MainLayout>}
+        element={
+          <MainLayout>
+            <Services />
+          </MainLayout>
+        }
       />
 
       <Route
         path="/projects"
-        element={<MainLayout><Projects /></MainLayout>}
+        element={
+          <MainLayout>
+            <Projects />
+          </MainLayout>
+        }
       />
 
-      {/* Public Blog */}
       <Route
         path="/blog"
-        element={<MainLayout><Blog /></MainLayout>}
+        element={
+          <MainLayout>
+            <Blog />
+          </MainLayout>
+        }
       />
 
       <Route
         path="/blog/:slug"
-        element={<MainLayout><BlogDetails /></MainLayout>}
+        element={
+          <MainLayout>
+            <BlogDetails />
+          </MainLayout>
+        }
       />
 
       <Route
         path="/contact"
-        element={<MainLayout><Contact /></MainLayout>}
+        element={
+          <MainLayout>
+            <Contact />
+          </MainLayout>
+        }
       />
 
       <Route
         path="/login"
-        element={<MainLayout><Login /></MainLayout>}
+        element={
+          <MainLayout>
+            <Login />
+          </MainLayout>
+        }
       />
 
       <Route
         path="/register"
-        element={<MainLayout><Register /></MainLayout>}
+        element={
+          <MainLayout>
+            <Register />
+          </MainLayout>
+        }
       />
 
       {/* Protected user pages */}
       <Route element={<ProtectedRoute />}>
         <Route
           path="/dashboard"
-          element={<MainLayout><Dashboard /></MainLayout>}
+          element={
+            <MainLayout>
+              <Dashboard />
+            </MainLayout>
+          }
         />
 
         <Route
           path="/profile"
-          element={<MainLayout><Profile /></MainLayout>}
+          element={
+            <MainLayout>
+              <Profile />
+            </MainLayout>
+          }
         />
 
         <Route
           path="/projects/:id"
-          element={<MainLayout><ProjectDetails /></MainLayout>}
+          element={
+            <MainLayout>
+              <ProjectDetails />
+            </MainLayout>
+          }
         />
 
         <Route
           path="/code-library"
-          element={<MainLayout><CodeLibrary /></MainLayout>}
+          element={
+            <MainLayout>
+              <CodeLibrary />
+            </MainLayout>
+          }
+        />
+
+        <Route
+          path="/my-messages"
+          element={
+            <MainLayout>
+              <MyMessages />
+            </MainLayout>
+          }
         />
       </Route>
 
@@ -113,51 +174,34 @@ function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
 
-          <Route
-            path="projects"
-            element={<ProjectsManagement />}
-          />
+          <Route path="projects" element={<ProjectsManagement />} />
 
-          <Route
-            path="code-library"
-            element={<CodeLibraryManagement />}
-          />
+          <Route path="code-library" element={<CodeLibraryManagement />} />
 
-          <Route
-            path="blog"
-            element={<BlogManagement />}
-          />
+          <Route path="blog" element={<BlogManagement />} />
 
-          <Route
-            path="services"
-            element={<AdminServices />}
-          />
+          <Route path="services" element={<AdminServices />} />
 
-          <Route
-            path="users"
-            element={<UsersManagement />}
-          />
-          <Route path="messages"
-           element={<MessagesManagement />} 
-           />
-           <Route path="consultations"
-            element={<ConsultationsManagement />} 
-            />
+          <Route path="users" element={<UsersManagement />} />
 
-            <Route path="content" 
-            element={<WebsiteContent />}
-             />
+          <Route path="messages" element={<MessagesManagement />} />
 
-             <Route path="settings"
-              element={<SettingsManagement />} 
-              />
+          <Route path="consultations" element={<ConsultationsManagement />} />
+
+          <Route path="content" element={<WebsiteContent />} />
+
+          <Route path="settings" element={<SettingsManagement />} />
         </Route>
       </Route>
 
       {/* 404 */}
       <Route
         path="*"
-        element={<MainLayout><NotFound /></MainLayout>}
+        element={
+          <MainLayout>
+            <NotFound />
+          </MainLayout>
+        }
       />
     </Routes>
   );

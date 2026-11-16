@@ -35,13 +35,7 @@ const isValidId = (id) =>
   typeof id === "string" && /^[a-fA-F0-9]{24}$/.test(id);
 
 const validateProjectData = (data) => {
-  const requiredTextFields = [
-    "title",
-    "shortDescription",
-    "description",
-  ];
-
-  for (const field of requiredTextFields) {
+  for (const field of ["title", "shortDescription", "description"]) {
     if (
       data[field] !== undefined &&
       (typeof data[field] !== "string" || !data[field].trim())
@@ -50,36 +44,19 @@ const validateProjectData = (data) => {
     }
   }
 
-  const optionalTextFields = [
-    "category",
-    "coverImage",
-    "githubUrl",
-    "liveDemoUrl",
-  ];
-
-  for (const field of optionalTextFields) {
-    if (
-      data[field] !== undefined &&
-      typeof data[field] !== "string"
-    ) {
+  for (const field of ["category", "coverImage", "githubUrl", "liveDemoUrl"]) {
+    if (data[field] !== undefined && typeof data[field] !== "string") {
       return `${field} must be a string`;
     }
   }
 
-  const arrayFields = [
-    "technologies",
-    "screenshots",
-    "features",
-  ];
-
-  for (const field of arrayFields) {
-    if (data[field] !== undefined) {
-      if (
-        !Array.isArray(data[field]) ||
-        !data[field].every((item) => typeof item === "string")
-      ) {
-        return `${field} must be an array of strings`;
-      }
+  for (const field of ["technologies", "screenshots", "features"]) {
+    if (
+      data[field] !== undefined &&
+      (!Array.isArray(data[field]) ||
+        !data[field].every((item) => typeof item === "string"))
+    ) {
+      return `${field} must be an array of strings`;
     }
   }
 
@@ -161,11 +138,12 @@ const handleError = (res, error, fallbackMessage) => {
   });
 };
 
-// Public: list published project previews
+// Public: list public published project previews
 export const getPublicProjects = async (req, res) => {
   try {
     const projects = await Project.find({
       status: "published",
+      visibility: "public",
     })
       .select(
         "title slug shortDescription category technologies coverImage featured createdAt"
@@ -178,11 +156,7 @@ export const getPublicProjects = async (req, res) => {
       projects,
     });
   } catch (error) {
-    return handleError(
-      res,
-      error,
-      "Unable to retrieve projects"
-    );
+    return handleError(res, error, "Unable to retrieve projects");
   }
 };
 
@@ -199,15 +173,12 @@ export const getAdminProjects = async (req, res) => {
       projects,
     });
   } catch (error) {
-    return handleError(
-      res,
-      error,
-      "Unable to retrieve admin projects"
-    );
+    return handleError(res, error, "Unable to retrieve admin projects");
   }
 };
 
-// Registered users: get full project details
+// Public and registered users: retrieve permitted published projects.
+// Admins can also retrieve drafts.
 export const getProjectById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -228,29 +199,23 @@ export const getProjectById = async (req, res) => {
       });
     }
 
-    // Only administrators can access unpublished projects.
-    if (
-      project.status !== "published" &&
-      req.user.role !== "admin"
-    ) {
+    const isAdmin = req.user?.role === "admin";
+    const isPublished = project.status === "published";
+    const isPublic = project.visibility === "public";
+
+    if (!isAdmin && (!isPublished || (!isPublic && !req.user))) {
       return res.status(404).json({
         success: false,
         message: "Project not found",
       });
     }
 
-    // Published projects with members visibility are available
-    // to authenticated registered users.
     return res.status(200).json({
       success: true,
       project,
     });
   } catch (error) {
-    return handleError(
-      res,
-      error,
-      "Unable to retrieve project"
-    );
+    return handleError(res, error, "Unable to retrieve project");
   }
 };
 
@@ -275,8 +240,7 @@ export const createProject = async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        message:
-          "Title, short description and description are required",
+        message: "Title, short description and description are required",
       });
     }
 
@@ -295,11 +259,7 @@ export const createProject = async (req, res) => {
       project,
     });
   } catch (error) {
-    return handleError(
-      res,
-      error,
-      "Unable to create project"
-    );
+    return handleError(res, error, "Unable to create project");
   }
 };
 
@@ -365,11 +325,7 @@ export const updateProject = async (req, res) => {
       project,
     });
   } catch (error) {
-    return handleError(
-      res,
-      error,
-      "Unable to update project"
-    );
+    return handleError(res, error, "Unable to update project");
   }
 };
 
@@ -401,10 +357,6 @@ export const deleteProject = async (req, res) => {
       message: "Project deleted successfully",
     });
   } catch (error) {
-    return handleError(
-      res,
-      error,
-      "Unable to delete project"
-    );
+    return handleError(res, error, "Unable to delete project");
   }
 };

@@ -1,13 +1,19 @@
 
 import { useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   FaBars,
   FaTimes,
   FaMoon,
   FaSun,
+  FaUser,
+  FaSignOutAlt,
+  FaTachometerAlt,
+  FaEnvelope,
 } from "react-icons/fa";
+
 import api from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,6 +25,9 @@ function Navbar() {
     siteName: "BONETECH",
     siteLogo: "",
   });
+
+  const { user, isAuthenticated, logout, loading } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -39,6 +48,8 @@ function Navbar() {
     fetchSettings();
   }, []);
 
+  const closeMenu = () => setIsOpen(false);
+
   const toggleMenu = () => {
     setIsOpen((prev) => !prev);
   };
@@ -56,8 +67,10 @@ function Navbar() {
     }
   };
 
-  const closeMenu = () => {
-    setIsOpen(false);
+  const handleLogout = () => {
+    logout();
+    closeMenu();
+    navigate("/login", { replace: true });
   };
 
   const navLinks = [
@@ -129,19 +142,61 @@ function Navbar() {
             {darkMode ? <FaSun size={16} /> : <FaMoon size={16} />}
           </button>
 
-          <Link
-            to="/login"
-            className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            Login
-          </Link>
+          {!loading && isAuthenticated ? (
+            <>
+              <Link
+                to={user?.role === "admin" ? "/admin" : "/dashboard"}
+                className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <FaTachometerAlt />
+                {user?.role === "admin" ? "Admin Panel" : "Dashboard"}
+              </Link>
 
-          <Link
-            to="/register"
-            className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700"
-          >
-            Get Started
-          </Link>
+              {user?.role !== "admin" && (
+                <Link
+                  to="/my-messages"
+                  className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  <FaEnvelope />
+                  My Messages
+                </Link>
+              )}
+
+              <Link
+                to="/profile"
+                className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+              >
+                <FaUser />
+                {user?.name?.split(" ")[0] || "Profile"}
+              </Link>
+
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
+              >
+                <FaSignOutAlt />
+                Logout
+              </button>
+            </>
+          ) : (
+            !loading && (
+              <>
+                <Link
+                  to="/login"
+                  className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  Login
+                </Link>
+
+                <Link
+                  to="/register"
+                  className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700"
+                >
+                  Get Started
+                </Link>
+              </>
+            )
+          )}
         </div>
 
         {/* Mobile Button */}
@@ -185,21 +240,66 @@ function Navbar() {
               {darkMode ? "Light Mode" : "Dark Mode"}
             </button>
 
-            <Link
-              to="/login"
-              onClick={closeMenu}
-              className="mt-2 rounded-xl border border-slate-300 px-4 py-3 text-center text-sm font-semibold dark:border-slate-700"
-            >
-              Login
-            </Link>
+            {!loading && isAuthenticated ? (
+              <>
+                <Link
+                  to={user?.role === "admin" ? "/admin" : "/dashboard"}
+                  onClick={closeMenu}
+                  className="rounded-xl px-4 py-3 text-sm font-semibold text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30"
+                >
+                  <FaTachometerAlt className="mr-2 inline" />
+                  {user?.role === "admin" ? "Admin Panel" : "Dashboard"}
+                </Link>
 
-            <Link
-              to="/register"
-              onClick={closeMenu}
-              className="rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white"
-            >
-              Get Started
-            </Link>
+                {user?.role !== "admin" && (
+                  <Link
+                    to="/my-messages"
+                    onClick={closeMenu}
+                    className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-slate-900"
+                  >
+                    <FaEnvelope className="mr-2 inline" />
+                    My Messages
+                  </Link>
+                )}
+
+                <Link
+                  to="/profile"
+                  onClick={closeMenu}
+                  className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900"
+                >
+                  <FaUser className="mr-2 inline" />
+                  My Profile
+                </Link>
+
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                >
+                  <FaSignOutAlt />
+                  Logout
+                </button>
+              </>
+            ) : (
+              !loading && (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={closeMenu}
+                    className="mt-2 rounded-xl border border-slate-300 px-4 py-3 text-center text-sm font-semibold dark:border-slate-700"
+                  >
+                    Login
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    onClick={closeMenu}
+                    className="rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white"
+                  >
+                    Get Started
+                  </Link>
+                </>
+              )
+            )}
           </div>
         </div>
       )}

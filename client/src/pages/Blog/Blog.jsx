@@ -73,14 +73,13 @@ function Blog() {
     });
   }, [blogs, search, selectedCategory]);
 
-  // Only display an article explicitly marked as featured.
-  // Hide the featured section while searching or filtering categories.
+  // Display featured articles only when no filters are active.
   const featuredBlog =
     !search.trim() && selectedCategory === "All"
       ? filteredBlogs.find((blog) => blog.isFeatured === true)
       : null;
 
-  // Remove the featured article from the normal articles grid.
+  // Exclude the featured article from the normal articles grid.
   const remainingBlogs = featuredBlog
     ? filteredBlogs.filter((blog) => blog._id !== featuredBlog._id)
     : filteredBlogs;
@@ -108,20 +107,26 @@ function Blog() {
     <section className="min-h-screen bg-white px-6 py-20 dark:bg-slate-900">
       <div className="mx-auto max-w-7xl">
         {/* Header */}
-        <p className="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">
-          Baphin Tech Blog
-        </p>
+        <div>
+          <p className="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">
+            BONETECH Insights
+          </p>
 
-        <h1 className="mt-4 text-4xl font-bold text-slate-900 dark:text-white">
-          Technology & Insights
-        </h1>
+          <h1 className="mt-4 text-4xl font-bold text-slate-900 dark:text-white">
+            Technology & Insights
+          </h1>
 
-        <p className="mt-6 max-w-3xl leading-8 text-slate-600 dark:text-slate-400">
-          Explore articles, technology insights, development tips and practical
-          ideas about software and ICT.
-        </p>
+          <p className="mt-3 text-sm font-semibold uppercase tracking-widest text-blue-600">
+            Innovate • Develop • Transform
+          </p>
 
-        {/* Search */}
+          <p className="mt-6 max-w-3xl leading-8 text-slate-600 dark:text-slate-400">
+            Explore articles, technology insights, development tips and
+            practical ideas about software, innovation and ICT.
+          </p>
+        </div>
+
+        {/* Search and Category Filter */}
         <div className="mt-12 grid gap-4 md:grid-cols-[1fr_260px]">
           <input
             type="text"
@@ -144,6 +149,7 @@ function Blog() {
           </select>
         </div>
 
+        {/* Results Information */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {loading
@@ -161,25 +167,33 @@ function Blog() {
           )}
         </div>
 
+        {/* Loading State */}
         {loading ? (
-          <p className="py-16 text-center text-slate-500">
-            Loading articles...
-          </p>
+          <div className="flex flex-col items-center justify-center py-20">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
+            <p className="mt-5 text-slate-500 dark:text-slate-400">
+              Loading BONETECH articles...
+            </p>
+          </div>
         ) : error ? (
-          <div className="mt-10 rounded-xl bg-red-50 p-6 text-red-600">
+          /* Error State */
+          <div className="mt-10 rounded-xl bg-red-50 p-6 text-red-600 dark:bg-red-950/30">
             {error}
           </div>
         ) : filteredBlogs.length === 0 ? (
+          /* Empty State */
           <div className="mt-10 rounded-2xl border border-slate-200 p-10 text-center dark:border-slate-700">
             <h2 className="text-xl font-semibold text-slate-800 dark:text-white">
               No articles found
             </h2>
+
             <p className="mt-3 text-slate-500 dark:text-slate-400">
               Try another search term or category.
             </p>
+
             <button
               onClick={clearFilters}
-              className="mt-5 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white"
+              className="mt-5 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
             >
               Clear Search
             </button>
@@ -203,7 +217,7 @@ function Blog() {
                   ) : (
                     <div className="flex min-h-72 items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-900">
                       <span className="text-4xl font-bold text-white">
-                        Baphin Tech
+                        BONETECH
                       </span>
                     </div>
                   )}
@@ -222,12 +236,12 @@ function Blog() {
                     </p>
 
                     <p className="mt-5 text-sm text-slate-500 dark:text-slate-400">
-                      By {featuredBlog.author || "Baphin Tech"}
+                      By {featuredBlog.author || "BONETECH"}
                     </p>
 
                     <Link
                       to={`/blog/${featuredBlog.slug}`}
-                      className="mt-7 inline-flex w-fit rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700"
+                      className="mt-7 inline-flex w-fit rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
                     >
                       Read Featured Article →
                     </Link>
@@ -251,7 +265,7 @@ function Blog() {
                   {paginatedBlogs.map((blog) => (
                     <article
                       key={blog._id}
-                      className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-xl dark:border-slate-700 dark:bg-slate-800"
+                      className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-700 dark:bg-slate-800"
                     >
                       {blog.featuredImage ? (
                         <img
@@ -262,7 +276,7 @@ function Blog() {
                       ) : (
                         <div className="flex h-52 items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-800">
                           <span className="text-3xl font-bold text-white">
-                            Baphin Tech
+                            BONETECH
                           </span>
                         </div>
                       )}
@@ -281,17 +295,20 @@ function Blog() {
                         </p>
 
                         <div className="mt-5 flex justify-between gap-3 text-sm text-slate-500 dark:text-slate-400">
-                          <span>{blog.author || "Baphin Tech"}</span>
+                          <span>{blog.author || "BONETECH"}</span>
+
                           <span>
                             {blog.publishedAt
-                              ? new Date(blog.publishedAt).toLocaleDateString()
+                              ? new Date(
+                                  blog.publishedAt
+                                ).toLocaleDateString()
                               : ""}
                           </span>
                         </div>
 
                         <Link
                           to={`/blog/${blog.slug}`}
-                          className="mt-6 inline-flex font-semibold text-blue-600 hover:text-blue-700"
+                          className="mt-6 inline-flex font-semibold text-blue-600 transition hover:text-blue-700"
                         >
                           Read Article →
                         </Link>
@@ -310,26 +327,27 @@ function Blog() {
                     setCurrentPage((page) => Math.max(1, page - 1))
                   }
                   disabled={currentPage === 1}
-                  className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
+                  className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
                 >
                   Previous
                 </button>
 
-                {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-                  (page) => (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`rounded-lg px-4 py-3 font-semibold ${
-                        currentPage === page
-                          ? "bg-blue-600 text-white"
-                          : "border border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  )
-                )}
+                {Array.from(
+                  { length: totalPages },
+                  (_, index) => index + 1
+                ).map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`rounded-lg px-4 py-3 font-semibold transition ${
+                      currentPage === page
+                        ? "bg-blue-600 text-white"
+                        : "border border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
 
                 <button
                   onClick={() =>
@@ -338,7 +356,7 @@ function Blog() {
                     )
                   }
                   disabled={currentPage === totalPages}
-                  className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
+                  className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
                 >
                   Next
                 </button>

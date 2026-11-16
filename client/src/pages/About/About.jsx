@@ -1,3 +1,4 @@
+
 import { motion } from "framer-motion";
 import {
   FaGraduationCap,
@@ -57,7 +58,9 @@ function About() {
     <div className="bg-slate-50 dark:bg-slate-950">
       {/* HERO */}
       <section className="relative overflow-hidden bg-slate-950 px-6 py-24 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.20),transparent_35%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.25),transparent_40%)]" />
+
+        <div className="absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-blue-600/10 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl">
           <motion.div
@@ -67,12 +70,16 @@ function About() {
             className="max-w-4xl"
           >
             <p className="text-sm font-bold uppercase tracking-[0.25em] text-blue-400">
-              About Me
+              About BONETECH
             </p>
 
             <h1 className="mt-5 text-5xl font-bold tracking-tight sm:text-6xl">
               Building technology with purpose.
             </h1>
+
+            <p className="mt-5 text-sm font-semibold uppercase tracking-[0.2em] text-blue-400">
+              Innovate • Develop • Transform
+            </p>
 
             <p className="mt-7 max-w-3xl text-lg leading-8 text-slate-300">
               I am Baphin Kipkorir Koskey, a Computer Science graduate and
@@ -80,6 +87,29 @@ function About() {
               practical solutions for individuals, businesses and
               organizations.
             </p>
+
+            <p className="mt-5 max-w-3xl leading-8 text-slate-400">
+              BONETECH stands for Baphin Open Network Entrepreneur — a
+              technology brand focused on innovation, software development
+              and practical ICT solutions.
+            </p>
+
+            <div className="mt-9 flex flex-wrap gap-4">
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-3 rounded-xl bg-blue-600 px-6 py-3.5 font-semibold text-white transition hover:-translate-y-1 hover:bg-blue-700"
+              >
+                Explore Projects
+                <FaArrowRight />
+              </Link>
+
+              <Link
+                to="/contact"
+                className="inline-flex items-center rounded-xl border border-slate-600 px-6 py-3.5 font-semibold text-white transition hover:border-blue-400 hover:bg-white/5"
+              >
+                Get in Touch
+              </Link>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -105,21 +135,22 @@ function About() {
               <p>
                 I hold a Bachelor of Science in Computer Science from the
                 University of Eldoret. My interest in technology goes beyond
-                writing code — I enjoy understanding problems and turning ideas
-                into useful digital products.
+                writing code — I enjoy understanding problems and turning
+                ideas into useful digital products.
               </p>
 
               <p>
                 My experience covers web development, mobile application
-                development, databases, cloud technologies and ICT support. I
-                work with modern development tools and technologies to create
-                solutions that are reliable, responsive and easy to use.
+                development, databases, cloud technologies and ICT support.
+                I work with modern development tools and technologies to
+                create solutions that are reliable, responsive and easy to
+                use.
               </p>
 
               <p>
-                Through Baphin Tech, my goal is to help individuals,
-                businesses and organizations make better use of technology by
-                providing practical software development and ICT solutions.
+                Through BONETECH, my goal is to help individuals, businesses
+                and organizations make better use of technology by providing
+                practical software development and ICT solutions.
               </p>
             </div>
           </motion.div>
@@ -222,6 +253,11 @@ function About() {
             <h2 className="mt-4 text-4xl font-bold text-slate-900 dark:text-white">
               Technologies I work with
             </h2>
+
+            <p className="mx-auto mt-5 max-w-2xl leading-7 text-slate-600 dark:text-slate-400">
+              A growing technical toolkit for developing, deploying and
+              maintaining modern digital solutions.
+            </p>
           </div>
 
           <div className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-3">
@@ -239,15 +275,21 @@ function About() {
       </section>
 
       {/* CTA */}
-      <section className="bg-blue-600 px-6 py-20 text-white">
-        <div className="mx-auto max-w-5xl text-center">
-          <h2 className="text-4xl font-bold tracking-tight md:text-5xl">
+      <section className="relative overflow-hidden bg-blue-600 px-6 py-20 text-white">
+        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+
+        <div className="relative mx-auto max-w-5xl text-center">
+          <p className="text-sm font-bold uppercase tracking-[0.25em] text-blue-100">
+            Let's Collaborate
+          </p>
+
+          <h2 className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">
             Let's build something useful.
           </h2>
 
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-blue-100">
-            Have an idea, project or technology challenge? Let's discuss how I
-            can help turn it into a practical digital solution.
+            Have an idea, project or technology challenge? Let's discuss how
+            I can help turn it into a practical digital solution.
           </p>
 
           <Link

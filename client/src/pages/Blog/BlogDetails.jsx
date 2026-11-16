@@ -80,7 +80,7 @@ function BlogDetails() {
     const socialImage =
       blog.socialImage || blog.featuredImage || "";
 
-    document.title = `${pageTitle} | Baphin Tech`;
+    document.title = `${pageTitle} | BONETECH`;
 
     // Standard SEO metadata
     updateMeta("name", "description", pageDescription);
@@ -95,7 +95,7 @@ function BlogDetails() {
       updateMeta("property", "og:image", socialImage);
     }
 
-    updateMeta("property", "og:site_name", "Baphin Tech");
+    updateMeta("property", "og:site_name", "BONETECH");
 
     // Twitter metadata
     updateMeta(
@@ -129,6 +129,7 @@ function BlogDetails() {
     };
   }, [blog]);
 
+  // Share article
   const shareArticle = async () => {
     const shareData = {
       title: blog.title,
@@ -150,21 +151,29 @@ function BlogDetails() {
     }
   };
 
+  // Loading State
   if (loading) {
     return (
-      <section className="min-h-screen bg-white px-6 py-24 dark:bg-slate-900">
-        <p className="text-center text-slate-500">
-          Loading article...
+      <section className="flex min-h-screen flex-col items-center justify-center bg-white px-6 py-24 dark:bg-slate-900">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
+
+        <p className="mt-5 text-slate-500 dark:text-slate-400">
+          Loading BONETECH article...
         </p>
       </section>
     );
   }
 
+  // Error State
   if (error || !blog) {
     return (
       <section className="min-h-screen bg-white px-6 py-24 dark:bg-slate-900">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+          <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
+            BONETECH Insights
+          </p>
+
+          <h1 className="mt-4 text-3xl font-bold text-slate-900 dark:text-white">
             Article unavailable
           </h1>
 
@@ -174,7 +183,7 @@ function BlogDetails() {
 
           <Link
             to="/blog"
-            className="mt-8 inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700"
+            className="mt-8 inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
           >
             Back to Blog
           </Link>
@@ -186,24 +195,33 @@ function BlogDetails() {
   return (
     <article className="min-h-screen bg-white px-6 py-16 dark:bg-slate-900">
       <div className="mx-auto max-w-4xl">
+        {/* Back Navigation */}
         <Link
           to="/blog"
-          className="inline-flex items-center font-semibold text-blue-600 hover:text-blue-700"
+          className="inline-flex items-center font-semibold text-blue-600 transition hover:text-blue-700"
         >
           ← Back to Blog
         </Link>
 
         <div className="mt-10">
-          <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
+          {/* Brand */}
+          <p className="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">
+            BONETECH Insights
+          </p>
+
+          {/* Category */}
+          <p className="mt-5 text-sm font-bold uppercase tracking-widest text-blue-600">
             {blog.category || "Technology"}
           </p>
 
+          {/* Article Title */}
           <h1 className="mt-4 text-3xl font-extrabold leading-tight text-slate-900 sm:text-5xl dark:text-white">
             {blog.title}
           </h1>
 
+          {/* Article Information */}
           <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
-            <span>By {blog.author || "Baphin Tech"}</span>
+            <span>By {blog.author || "BONETECH"}</span>
 
             {blog.publishedAt && (
               <span>
@@ -212,22 +230,40 @@ function BlogDetails() {
             )}
           </div>
 
-          {blog.featuredImage && (
+          {/* Featured Image */}
+          {blog.featuredImage ? (
             <img
               src={blog.featuredImage}
               alt={blog.title}
               className="mt-10 max-h-[500px] w-full rounded-2xl object-cover"
             />
+          ) : (
+            <div className="mt-10 flex min-h-64 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-900">
+              <div className="text-center">
+                <h2 className="text-4xl font-extrabold text-white">
+                  BONETECH
+                </h2>
+
+                <p className="mt-3 text-sm font-semibold uppercase tracking-widest text-blue-100">
+                  Innovate • Develop • Transform
+                </p>
+              </div>
+            </div>
           )}
 
-          <p className="mt-10 text-lg leading-9 text-slate-600 dark:text-slate-300">
-            {blog.excerpt}
-          </p>
+          {/* Article Excerpt */}
+          {blog.excerpt && (
+            <p className="mt-10 text-lg leading-9 text-slate-600 dark:text-slate-300">
+              {blog.excerpt}
+            </p>
+          )}
 
+          {/* Article Content */}
           <div className="mt-8 whitespace-pre-line break-words text-base leading-9 text-slate-700 dark:text-slate-300">
             {blog.content}
           </div>
 
+          {/* Article Tags */}
           {blog.tags?.length > 0 && (
             <div className="mt-10 flex flex-wrap gap-2">
               {blog.tags.map((tag, index) => (
@@ -241,13 +277,41 @@ function BlogDetails() {
             </div>
           )}
 
+          {/* Share Article */}
           <div className="mt-12 border-t border-slate-200 pt-8 dark:border-slate-700">
-            <button
-              onClick={shareArticle}
-              className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
-            >
-              Share Article
-            </button>
+            <div className="flex flex-wrap items-center justify-between gap-5">
+              <div>
+                <h3 className="font-bold text-slate-900 dark:text-white">
+                  Enjoyed this article?
+                </h3>
+
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  Share these insights with others.
+                </p>
+              </div>
+
+              <button
+                onClick={shareArticle}
+                className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+              >
+                Share Article
+              </button>
+            </div>
+          </div>
+
+          {/* Brand Footer */}
+          <div className="mt-12 rounded-2xl bg-slate-50 p-8 text-center dark:bg-slate-800">
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+              BONETECH
+            </h3>
+
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+              Baphin Open Network Entrepreneur
+            </p>
+
+            <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-blue-600">
+              Innovate • Develop • Transform
+            </p>
           </div>
         </div>
       </div>

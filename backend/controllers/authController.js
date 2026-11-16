@@ -67,17 +67,10 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
+    if (password.length < 6 || password.length > 72) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 6 characters.",
-      });
-    }
-
-    if (password.length > 72) {
-      return res.status(400).json({
-        success: false,
-        message: "Password is too long.",
+        message: "Password must be between 6 and 72 characters.",
       });
     }
 
@@ -235,6 +228,10 @@ export const getCurrentUser = async (req, res) => {
         email: req.user.email,
         phone: req.user.phone,
         role: req.user.role,
+        profileImage: req.user.profileImage,
+        bio: req.user.bio,
+        newsletterSubscribed: req.user.newsletterSubscribed,
+        createdAt: req.user.createdAt,
       },
     });
   } catch (error) {
@@ -243,6 +240,62 @@ export const getCurrentUser = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Unable to retrieve user information.",
+    });
+  }
+};
+
+// DELETE USER ACCOUNT
+export const deleteAccount = async (req, res) => {
+  try {
+    const { password } = req.body;
+
+    if (typeof password !== "string" || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Your current password is required.",
+      });
+    }
+
+    if (req.user.role === "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Administrator accounts cannot be deleted here.",
+      });
+    }
+
+    const user = await User.findById(req.user._id).select("+password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Account not found.",
+      });
+    }
+
+    const passwordMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!passwordMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "Incorrect password. Account deletion cancelled.",
+      });
+    }
+
+    await User.findByIdAndDelete(user._id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Your account has been permanently deleted.",
+    });
+  } catch (error) {
+    console.error("Account deletion error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete your account.",
     });
   }
 };

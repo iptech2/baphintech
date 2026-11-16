@@ -50,11 +50,8 @@ function Login() {
 
       login(user, token);
 
-      if (user.role === "admin") {
-        navigate("/admin", { replace: true });
-      } else {
-        navigate("/dashboard", { replace: true });
-      }
+      // Redirect every successfully authenticated user to Home.
+      navigate("/", { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message ||

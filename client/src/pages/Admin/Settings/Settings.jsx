@@ -11,8 +11,9 @@ import {
 import api from "../../../services/api";
 
 const initialSettings = {
-  siteName: "Baphin Tech",
-  siteDescription: "",
+  siteName: "BONETECH",
+  siteDescription:
+    "Baphin Open Network Entrepreneur. Innovate, Develop and Transform through technology.",
   siteLogo: "",
   favicon: "",
   contactEmail: "",
@@ -42,6 +43,7 @@ const Settings = () => {
     try {
       setLoading(true);
       setError("");
+      setSuccess("");
 
       const response = await api.get("/settings/admin");
       const data = response.data.settings || {};
@@ -49,6 +51,13 @@ const Settings = () => {
       setSettings({
         ...initialSettings,
         ...data,
+
+        // Migrate the old brand name.
+        siteName:
+          !data.siteName || data.siteName === "Baphin Tech"
+            ? "BONETECH"
+            : data.siteName,
+
         socialLinks: {
           ...initialSettings.socialLinks,
           ...(data.socialLinks || {}),
@@ -56,7 +65,8 @@ const Settings = () => {
       });
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to load website settings."
+        err.response?.data?.message ||
+          "Failed to load website settings."
       );
     } finally {
       setLoading(false);
@@ -97,20 +107,23 @@ const Settings = () => {
       setSuccess("");
 
       const response = await api.put("/settings/admin", settings);
+      const data = response.data.settings || {};
 
       setSettings((prev) => ({
         ...prev,
-        ...response.data.settings,
+        ...data,
+        siteName: data.siteName || prev.siteName,
         socialLinks: {
           ...prev.socialLinks,
-          ...(response.data.settings?.socialLinks || {}),
+          ...(data.socialLinks || {}),
         },
       }));
 
-      setSuccess("Website settings saved successfully.");
+      setSuccess("BONETECH website settings saved successfully.");
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to save website settings."
+        err.response?.data?.message ||
+          "Failed to save website settings."
       );
     } finally {
       setSaving(false);
@@ -143,10 +156,11 @@ const Settings = () => {
 
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Settings
+              BONETECH Settings
             </h1>
+
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Manage your website's general information and configuration.
+              Manage your BONETECH website information and configuration.
             </p>
           </div>
         </div>
@@ -170,6 +184,7 @@ const Settings = () => {
         <section className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
           <div className="flex items-center gap-3 border-b border-gray-200 px-5 py-4 dark:border-gray-800">
             <FaGlobe className="text-blue-600" />
+
             <h2 className="font-semibold text-gray-900 dark:text-white">
               General Information
             </h2>
@@ -178,6 +193,7 @@ const Settings = () => {
           <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2">
             <div>
               <label className={labelClass}>Website Name</label>
+
               <input
                 name="siteName"
                 value={settings.siteName}
@@ -189,6 +205,7 @@ const Settings = () => {
 
             <div>
               <label className={labelClass}>Website Logo URL</label>
+
               <input
                 name="siteLogo"
                 value={settings.siteLogo}
@@ -200,6 +217,7 @@ const Settings = () => {
 
             <div>
               <label className={labelClass}>Favicon URL</label>
+
               <input
                 name="favicon"
                 value={settings.favicon}
@@ -211,6 +229,7 @@ const Settings = () => {
 
             <div className="md:col-span-2">
               <label className={labelClass}>Website Description</label>
+
               <textarea
                 name="siteDescription"
                 value={settings.siteDescription}
@@ -226,6 +245,7 @@ const Settings = () => {
         <section className="rounded-xl border border-gray-200 bg-white dark:border-gray-900 dark:bg-gray-900">
           <div className="flex items-center gap-3 border-b border-gray-200 px-5 py-4 dark:border-gray-800">
             <FaEnvelope className="text-blue-600" />
+
             <h2 className="font-semibold text-gray-900 dark:text-white">
               Contact Information
             </h2>
@@ -234,6 +254,7 @@ const Settings = () => {
           <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2">
             <div>
               <label className={labelClass}>Contact Email</label>
+
               <input
                 type="email"
                 name="contactEmail"
@@ -245,6 +266,7 @@ const Settings = () => {
 
             <div>
               <label className={labelClass}>Contact Phone</label>
+
               <input
                 type="tel"
                 name="contactPhone"
@@ -256,6 +278,7 @@ const Settings = () => {
 
             <div className="md:col-span-2">
               <label className={labelClass}>Business Address</label>
+
               <textarea
                 name="address"
                 value={settings.address}
@@ -271,6 +294,7 @@ const Settings = () => {
         <section className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
           <div className="flex items-center gap-3 border-b border-gray-200 px-5 py-4 dark:border-gray-800">
             <FaShareAlt className="text-blue-600" />
+
             <h2 className="font-semibold text-gray-900 dark:text-white">
               Social Media Links
             </h2>
@@ -303,6 +327,7 @@ const Settings = () => {
               <h2 className="font-semibold text-gray-900 dark:text-white">
                 Maintenance Mode
               </h2>
+
               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                 Enable this option to mark the website as under maintenance.
               </p>

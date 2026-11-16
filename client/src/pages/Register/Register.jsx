@@ -60,7 +60,6 @@ function Register() {
       return;
     }
 
-    // Match backend name validation
     if (name.length < 5) {
       setError("Your name must contain at least 5 characters.");
       return;
@@ -92,10 +91,11 @@ function Register() {
         throw new Error("Registration response was incomplete.");
       }
 
-      // Save backend user and authentication token
+      // Save user and authentication token.
       login(user, token);
 
-      navigate("/dashboard", { replace: true });
+      // Redirect newly registered users to Home.
+      navigate("/", { replace: true });
     } catch (err) {
       const status = err.response?.status;
 
@@ -126,7 +126,6 @@ function Register() {
     <section className="min-h-screen bg-slate-50 px-6 py-12 dark:bg-slate-950">
       <div className="mx-auto max-w-lg">
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          {/* Header */}
           <div className="text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-xl text-white">
               <FaUserPlus />
@@ -141,7 +140,6 @@ function Register() {
             </p>
           </div>
 
-          {/* Error */}
           {error && (
             <div
               role="alert"
@@ -151,9 +149,7 @@ function Register() {
             </div>
           )}
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            {/* Name */}
             <div>
               <label
                 htmlFor="name"
@@ -182,7 +178,6 @@ function Register() {
               </div>
             </div>
 
-            {/* Email */}
             <div>
               <label
                 htmlFor="email"
@@ -209,7 +204,6 @@ function Register() {
               </div>
             </div>
 
-            {/* Phone */}
             <div>
               <label
                 htmlFor="phone"
@@ -235,7 +229,6 @@ function Register() {
               </div>
             </div>
 
-            {/* Password */}
             <div>
               <label
                 htmlFor="password"
@@ -273,7 +266,6 @@ function Register() {
               </div>
             </div>
 
-            {/* Confirm Password */}
             <div>
               <label
                 htmlFor="confirmPassword"
@@ -313,7 +305,6 @@ function Register() {
               </div>
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
@@ -324,7 +315,6 @@ function Register() {
             </button>
           </form>
 
-          {/* Login link */}
           <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
             Already have an account?{" "}
             <Link

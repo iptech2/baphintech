@@ -1,13 +1,15 @@
+
 import { useEffect, useState } from "react";
 import {
   FaPlus,
   FaEdit,
   FaTrash,
+  FaSync,
   FaTimes,
   FaSave,
   FaGlobe,
-  FaSync,
 } from "react-icons/fa";
+
 import api from "../../../services/api";
 
 const emptyForm = {
@@ -20,16 +22,19 @@ const emptyForm = {
   buttonLink: "",
 };
 
-const Content = () => {
-  const [contents, setContents] = useState([]);
+function WebsiteContent() {
+  const [content, setContent] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
-  const [showForm, setShowForm] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // Fetch website content
   const fetchContent = async () => {
     try {
       setLoading(true);
@@ -37,10 +42,11 @@ const Content = () => {
 
       const response = await api.get("/content/admin/all");
 
-      setContents(response.data.content || []);
+      setContent(response.data.content || []);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to load website content."
+        err.response?.data?.message ||
+          "Failed to load website content."
       );
     } finally {
       setLoading(false);
@@ -51,24 +57,16 @@ const Content = () => {
     fetchContent();
   }, []);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const openCreateForm = () => {
+  // Open create modal
+  const openCreateModal = () => {
     setEditingId(null);
     setForm(emptyForm);
     setError("");
-    setSuccess("");
-    setShowForm(true);
+    setShowModal(true);
   };
 
-  const openEditForm = (item) => {
+  // Open edit modal
+  const openEditModal = (item) => {
     setEditingId(item._id);
 
     setForm({
@@ -82,16 +80,20 @@ const Content = () => {
     });
 
     setError("");
-    setSuccess("");
-    setShowForm(true);
+    setShowModal(true);
   };
 
-  const closeForm = () => {
-    setShowForm(false);
-    setEditingId(null);
-    setForm(emptyForm);
+  // Handle input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   };
 
+  // Save content
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -108,20 +110,25 @@ const Content = () => {
         setSuccess("Website content created successfully.");
       }
 
-      closeForm();
+      setShowModal(false);
+      setForm(emptyForm);
+      setEditingId(null);
+
       await fetchContent();
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to save website content."
+        err.response?.data?.message ||
+          "Failed to save website content."
       );
     } finally {
       setSaving(false);
     }
   };
 
+  // Delete content
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this website content section?"
+      "Are you sure you want to delete this content section?"
     );
 
     if (!confirmed) return;
@@ -133,24 +140,35 @@ const Content = () => {
       await api.delete(`/content/${id}`);
 
       setSuccess("Website content deleted successfully.");
+
       await fetchContent();
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to delete website content."
+        err.response?.data?.message ||
+          "Failed to delete website content."
       );
     }
   };
 
+  const closeModal = () => {
+    if (saving) return;
+
+    setShowModal(false);
+    setEditingId(null);
+    setForm(emptyForm);
+  };
+
   return (
-    <div className="min-h-screen w-full space-y-6 overflow-x-hidden px-1 pb-10">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             Website Content
           </h1>
+
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Manage the content displayed across your website.
+            Manage the content displayed across your BONETECH website.
           </p>
         </div>
 
@@ -158,15 +176,15 @@ const Content = () => {
           <button
             onClick={fetchContent}
             disabled={loading}
-            className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+            className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
           >
             <FaSync className={loading ? "animate-spin" : ""} />
             Refresh
           </button>
 
           <button
-            onClick={openCreateForm}
-            className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            onClick={openCreateModal}
+            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             <FaPlus />
             Add Content
@@ -187,16 +205,17 @@ const Content = () => {
         </div>
       )}
 
-      {/* Summary */}
+      {/* Content count */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Content Sections
+                Total Content Sections
               </p>
+
               <h2 className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-                {contents.length}
+                {content.length}
               </h2>
             </div>
 
@@ -205,124 +224,111 @@ const Content = () => {
             </div>
           </div>
         </div>
-
-        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Last Updated
-          </p>
-          <h2 className="mt-2 text-lg font-semibold text-gray-900 dark:text-white">
-            {contents.length
-              ? new Date(
-                  Math.max(
-                    ...contents.map((item) =>
-                      new Date(item.updatedAt || item.createdAt).getTime()
-                    )
-                  )
-                ).toLocaleDateString()
-              : "No content yet"}
-          </h2>
-        </div>
       </div>
 
-      {/* Content List */}
+      {/* Content list */}
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-        <div className="border-b border-gray-200 px-5 py-4 dark:border-gray-800">
+        <div className="border-b border-gray-200 p-5 dark:border-gray-800">
           <h2 className="font-semibold text-gray-900 dark:text-white">
-            Website Sections
+            All Website Sections
           </h2>
         </div>
 
         {loading ? (
-          <div className="p-10 text-center text-gray-500">
+          <div className="p-10 text-center text-gray-500 dark:text-gray-400">
             Loading website content...
           </div>
-        ) : contents.length === 0 ? (
+        ) : content.length === 0 ? (
           <div className="p-10 text-center">
-            <FaGlobe className="mx-auto mb-3 text-3xl text-gray-400" />
+            <FaGlobe className="mx-auto mb-3 text-4xl text-gray-300" />
+
             <h3 className="font-semibold text-gray-800 dark:text-white">
-              No content sections yet
+              No content sections found
             </h3>
-            <p className="mt-1 text-sm text-gray-500">
-              Add your first website content section.
+
+            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+              Add your first website content section to get started.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-gray-200 dark:divide-gray-800">
-            {contents.map((item) => (
-              <div
-                key={item._id}
-                className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="flex min-w-0 items-start gap-4">
-                  {item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.title || item.section}
-                      className="h-16 w-16 shrink-0 rounded-lg object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-                      <FaGlobe size={22} />
-                    </div>
-                  )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-50 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                <tr>
+                  <th className="px-5 py-4">Section</th>
+                  <th className="px-5 py-4">Title</th>
+                  <th className="px-5 py-4">Subtitle</th>
+                  <th className="px-5 py-4">Last Updated</th>
+                  <th className="px-5 py-4 text-right">Actions</th>
+                </tr>
+              </thead>
 
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-gray-900 dark:text-white">
-                      {item.title || item.section}
-                    </h3>
-
-                    <p className="mt-1 text-xs font-medium uppercase tracking-wide text-blue-600 dark:text-blue-400">
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {content.map((item) => (
+                  <tr
+                    key={item._id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                  >
+                    <td className="px-5 py-4 font-medium text-blue-600 dark:text-blue-400">
                       {item.section}
-                    </p>
+                    </td>
 
-                    <p className="mt-1 line-clamp-2 text-sm text-gray-500 dark:text-gray-400">
-                      {item.description || item.subtitle || "No description"}
-                    </p>
+                    <td className="px-5 py-4 text-gray-800 dark:text-gray-200">
+                      {item.title || "—"}
+                    </td>
 
-                    <p className="mt-2 text-xs text-gray-400">
-                      Updated{" "}
-                      {new Date(item.updatedAt || item.createdAt).toLocaleString()}
-                    </p>
-                  </div>
-                </div>
+                    <td className="px-5 py-4 text-gray-600 dark:text-gray-400">
+                      {item.subtitle || "—"}
+                    </td>
 
-                <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    onClick={() => openEditForm(item)}
-                    className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-                  >
-                    <FaEdit />
-                    Edit
-                  </button>
+                    <td className="px-5 py-4 text-gray-500 dark:text-gray-400">
+                      {item.updatedAt
+                        ? new Date(item.updatedAt).toLocaleDateString()
+                        : "—"}
+                    </td>
 
-                  <button
-                    onClick={() => handleDelete(item._id)}
-                    className="flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:border-red-900 dark:hover:bg-red-950/30"
-                  >
-                    <FaTrash />
-                    Delete
-                  </button>
-                </div>
-              </div>
-            ))}
+                    <td className="px-5 py-4">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          onClick={() => openEditModal(item)}
+                          title="Edit content"
+                          className="rounded-lg bg-blue-50 p-2 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400"
+                        >
+                          <FaEdit />
+                        </button>
+
+                        <button
+                          onClick={() => handleDelete(item._id)}
+                          title="Delete content"
+                          className="rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:text-red-400"
+                        >
+                          <FaTrash />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
 
       {/* Create / Edit Modal */}
-      {showForm && (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/60 p-4">
-          <div className="my-4 w-full max-w-2xl rounded-xl bg-white shadow-xl dark:bg-gray-900">
-            <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-800">
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4">
+          <div className="my-8 w-full max-w-2xl rounded-xl bg-white shadow-xl dark:bg-gray-900">
+            <div className="flex items-center justify-between border-b border-gray-200 p-5 dark:border-gray-800">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                 {editingId ? "Edit Website Content" : "Add Website Content"}
               </h2>
 
               <button
-                onClick={closeForm}
-                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+                onClick={closeModal}
+                disabled={saving}
+                className="text-gray-500 hover:text-red-500 disabled:opacity-50"
               >
-                <FaTimes />
+                <FaTimes size={20} />
               </button>
             </div>
 
@@ -331,58 +337,68 @@ const Content = () => {
                 <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
                   Section Identifier *
                 </label>
+
                 <input
                   type="text"
                   name="section"
                   value={form.section}
                   onChange={handleChange}
-                  placeholder="e.g. home-hero, about, contact"
                   required
-                  className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:text-white"
+                  disabled={saving || Boolean(editingId)}
+                  placeholder="Example: hero, about, contact"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
+
                 <p className="mt-1 text-xs text-gray-500">
-                  Use a unique identifier for each website section.
+                  Use a unique identifier for each section.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Title
-                  </label>
-                  <input
-                    type="text"
-                    name="title"
-                    value={form.title}
-                    onChange={handleChange}
-                    className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:text-white"
-                  />
-                </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Title
+                </label>
 
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Subtitle
-                  </label>
-                  <input
-                    type="text"
-                    name="subtitle"
-                    value={form.subtitle}
-                    onChange={handleChange}
-                    className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:text-white"
-                  />
-                </div>
+                <input
+                  type="text"
+                  name="title"
+                  value={form.title}
+                  onChange={handleChange}
+                  disabled={saving}
+                  placeholder="Enter section title"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Subtitle
+                </label>
+
+                <input
+                  type="text"
+                  name="subtitle"
+                  value={form.subtitle}
+                  onChange={handleChange}
+                  disabled={saving}
+                  placeholder="Enter subtitle"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                />
               </div>
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
                   Description
                 </label>
+
                 <textarea
                   name="description"
                   value={form.description}
                   onChange={handleChange}
+                  disabled={saving}
                   rows={4}
-                  className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:text-white"
+                  placeholder="Enter section description"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
               </div>
 
@@ -390,13 +406,15 @@ const Content = () => {
                 <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
                   Image URL
                 </label>
+
                 <input
                   type="url"
                   name="image"
                   value={form.image}
                   onChange={handleChange}
-                  placeholder="https://..."
-                  className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:text-white"
+                  disabled={saving}
+                  placeholder="https://example.com/image.jpg"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
               </div>
 
@@ -405,12 +423,15 @@ const Content = () => {
                   <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
                     Button Text
                   </label>
+
                   <input
                     type="text"
                     name="buttonText"
                     value={form.buttonText}
                     onChange={handleChange}
-                    className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:text-white"
+                    disabled={saving}
+                    placeholder="Learn More"
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                   />
                 </div>
 
@@ -418,22 +439,25 @@ const Content = () => {
                   <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
                     Button Link
                   </label>
+
                   <input
                     type="text"
                     name="buttonLink"
                     value={form.buttonLink}
                     onChange={handleChange}
-                    placeholder="/projects"
-                    className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:text-white"
+                    disabled={saving}
+                    placeholder="/about"
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-col-reverse justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-800 sm:flex-row">
+              <div className="flex justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-800">
                 <button
                   type="button"
-                  onClick={closeForm}
-                  className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                  onClick={closeModal}
+                  disabled={saving}
+                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
                   Cancel
                 </button>
@@ -441,10 +465,14 @@ const Content = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                 >
                   <FaSave />
-                  {saving ? "Saving..." : editingId ? "Save Changes" : "Create Content"}
+                  {saving
+                    ? "Saving..."
+                    : editingId
+                    ? "Update Content"
+                    : "Save Content"}
                 </button>
               </div>
             </form>
@@ -453,6 +481,6 @@ const Content = () => {
       )}
     </div>
   );
-};
+}
 
-export default Content;
+export default WebsiteContent;
