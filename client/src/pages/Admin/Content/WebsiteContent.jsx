@@ -8,9 +8,26 @@ import {
   FaTimes,
   FaSave,
   FaGlobe,
+  FaCode,
 } from "react-icons/fa";
 
 import api from "../../../services/api";
+
+const defaultCodeWindow = {
+  filename: "bonetech.jsx",
+  language: "jsx",
+  code: `// Building the future with technology
+
+const company = {
+  name: "BONETECH",
+  fullName: "Baphin Open Network Entrepreneur",
+  focus: "Digital Solutions",
+  mission: "Innovate • Develop • Transform"
+};
+
+return buildSolutions();`,
+  status: "Ready to build something great.",
+};
 
 const emptyForm = {
   section: "",
@@ -20,7 +37,16 @@ const emptyForm = {
   image: "",
   buttonText: "",
   buttonLink: "",
+  content: {
+    codeWindow: { ...defaultCodeWindow },
+  },
 };
+
+const inputClass =
+  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white";
+
+const labelClass =
+  "mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300";
 
 function WebsiteContent() {
   const [content, setContent] = useState([]);
@@ -34,14 +60,12 @@ function WebsiteContent() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Fetch website content
   const fetchContent = async () => {
     try {
       setLoading(true);
       setError("");
 
       const response = await api.get("/content/admin/all");
-
       setContent(response.data.content || []);
     } catch (err) {
       setError(
@@ -57,16 +81,24 @@ function WebsiteContent() {
     fetchContent();
   }, []);
 
-  // Open create modal
   const openCreateModal = () => {
     setEditingId(null);
-    setForm(emptyForm);
+    setForm({
+      ...emptyForm,
+      content: {
+        codeWindow: { ...defaultCodeWindow },
+      },
+    });
     setError("");
     setShowModal(true);
   };
 
-  // Open edit modal
   const openEditModal = (item) => {
+    const existingContent =
+      item.content && typeof item.content === "object"
+        ? item.content
+        : {};
+
     setEditingId(item._id);
 
     setForm({
@@ -77,13 +109,19 @@ function WebsiteContent() {
       image: item.image || "",
       buttonText: item.buttonText || "",
       buttonLink: item.buttonLink || "",
+      content: {
+        ...existingContent,
+        codeWindow: {
+          ...defaultCodeWindow,
+          ...(existingContent.codeWindow || {}),
+        },
+      },
     });
 
     setError("");
     setShowModal(true);
   };
 
-  // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -93,7 +131,21 @@ function WebsiteContent() {
     }));
   };
 
-  // Save content
+  const handleCodeWindowChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((previous) => ({
+      ...previous,
+      content: {
+        ...(previous.content || {}),
+        codeWindow: {
+          ...(previous.content?.codeWindow || defaultCodeWindow),
+          [name]: value,
+        },
+      },
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -102,11 +154,16 @@ function WebsiteContent() {
       setError("");
       setSuccess("");
 
+      const payload = {
+        ...form,
+        content: form.content || {},
+      };
+
       if (editingId) {
-        await api.put(`/content/${editingId}`, form);
+        await api.put(`/content/${editingId}`, payload);
         setSuccess("Website content updated successfully.");
       } else {
-        await api.post("/content", form);
+        await api.post("/content", payload);
         setSuccess("Website content created successfully.");
       }
 
@@ -125,7 +182,6 @@ function WebsiteContent() {
     }
   };
 
-  // Delete content
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this content section?"
@@ -140,7 +196,6 @@ function WebsiteContent() {
       await api.delete(`/content/${id}`);
 
       setSuccess("Website content deleted successfully.");
-
       await fetchContent();
     } catch (err) {
       setError(
@@ -157,6 +212,12 @@ function WebsiteContent() {
     setEditingId(null);
     setForm(emptyForm);
   };
+
+  const isHeroSection =
+    form.section.trim().toLowerCase() === "hero";
+
+  const codeWindow =
+    form.content?.codeWindow || defaultCodeWindow;
 
   return (
     <div className="space-y-6">
@@ -316,12 +377,21 @@ function WebsiteContent() {
 
       {/* Create / Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4">
-          <div className="my-8 w-full max-w-2xl rounded-xl bg-white shadow-xl dark:bg-gray-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-3 sm:p-5">
+          <div className="my-4 w-full max-w-4xl rounded-xl bg-white shadow-xl dark:bg-gray-900">
+            {/* Modal header */}
             <div className="flex items-center justify-between border-b border-gray-200 p-5 dark:border-gray-800">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                {editingId ? "Edit Website Content" : "Add Website Content"}
-              </h2>
+              <div>
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                  {editingId
+                    ? "Edit Website Content"
+                    : "Add Website Content"}
+                </h2>
+
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  Update the content displayed on your website.
+                </p>
+              </div>
 
               <button
                 onClick={closeModal}
@@ -332,97 +402,95 @@ function WebsiteContent() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4 p-5">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Section Identifier *
-                </label>
-
-                <input
-                  type="text"
-                  name="section"
-                  value={form.section}
-                  onChange={handleChange}
-                  required
-                  disabled={saving || Boolean(editingId)}
-                  placeholder="Example: hero, about, contact"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                />
-
-                <p className="mt-1 text-xs text-gray-500">
-                  Use a unique identifier for each section.
-                </p>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Title
-                </label>
-
-                <input
-                  type="text"
-                  name="title"
-                  value={form.title}
-                  onChange={handleChange}
-                  disabled={saving}
-                  placeholder="Enter section title"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Subtitle
-                </label>
-
-                <input
-                  type="text"
-                  name="subtitle"
-                  value={form.subtitle}
-                  onChange={handleChange}
-                  disabled={saving}
-                  placeholder="Enter subtitle"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Description
-                </label>
-
-                <textarea
-                  name="description"
-                  value={form.description}
-                  onChange={handleChange}
-                  disabled={saving}
-                  rows={4}
-                  placeholder="Enter section description"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Image URL
-                </label>
-
-                <input
-                  type="url"
-                  name="image"
-                  value={form.image}
-                  onChange={handleChange}
-                  disabled={saving}
-                  placeholder="https://example.com/image.jpg"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Button Text
+            <form onSubmit={handleSubmit} className="space-y-5 p-5">
+              {/* Standard fields */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label className={labelClass}>
+                    Section Identifier *
                   </label>
+
+                  <input
+                    type="text"
+                    name="section"
+                    value={form.section}
+                    onChange={handleChange}
+                    required
+                    disabled={saving || Boolean(editingId)}
+                    placeholder="Example: hero, about, contact"
+                    className={inputClass}
+                  />
+
+                  <p className="mt-1 text-xs text-gray-500">
+                    Use a unique identifier for each section. Enter
+                    <strong> hero </strong>
+                    to configure the homepage code window.
+                  </p>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Title</label>
+
+                  <input
+                    type="text"
+                    name="title"
+                    value={form.title}
+                    onChange={handleChange}
+                    disabled={saving}
+                    placeholder="Enter section title"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Subtitle</label>
+
+                  <input
+                    type="text"
+                    name="subtitle"
+                    value={form.subtitle}
+                    onChange={handleChange}
+                    disabled={saving}
+                    placeholder="Enter subtitle"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className={labelClass}>Description</label>
+
+                  <textarea
+                    name="description"
+                    value={form.description}
+                    onChange={handleChange}
+                    disabled={saving}
+                    rows={3}
+                    placeholder="Enter section description"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className={labelClass}>Image URL</label>
+
+                  <input
+                    type="url"
+                    name="image"
+                    value={form.image}
+                    onChange={handleChange}
+                    disabled={saving}
+                    placeholder="https://example.com/image.jpg"
+                    className={inputClass}
+                  />
+
+                  <p className="mt-1 text-xs text-gray-500">
+                    If a hero image is provided, it will be displayed
+                    instead of the homepage code window.
+                  </p>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Button Text</label>
 
                   <input
                     type="text"
@@ -430,15 +498,13 @@ function WebsiteContent() {
                     value={form.buttonText}
                     onChange={handleChange}
                     disabled={saving}
-                    placeholder="Learn More"
-                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    placeholder="Explore Our Work"
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Button Link
-                  </label>
+                  <label className={labelClass}>Button Link</label>
 
                   <input
                     type="text"
@@ -446,18 +512,152 @@ function WebsiteContent() {
                     value={form.buttonLink}
                     onChange={handleChange}
                     disabled={saving}
-                    placeholder="/about"
-                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    placeholder="/projects"
+                    className={inputClass}
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-800">
+              {/* Homepage code window editor */}
+              {isHeroSection && (
+                <div className="overflow-hidden rounded-xl border border-blue-200 dark:border-blue-900">
+                  <div className="flex items-center gap-3 border-b border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950/30">
+                    <div className="rounded-lg bg-blue-600 p-2 text-white">
+                      <FaCode />
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold text-gray-900 dark:text-white">
+                        Homepage Code Window
+                      </h3>
+
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        Customize the code editor displayed in your homepage
+                        hero section.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 p-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className={labelClass}>
+                          Filename
+                        </label>
+
+                        <input
+                          type="text"
+                          name="filename"
+                          value={codeWindow.filename}
+                          onChange={handleCodeWindowChange}
+                          disabled={saving}
+                          placeholder="bonetech.jsx"
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div>
+                        <label className={labelClass}>
+                          Programming Language
+                        </label>
+
+                        <select
+                          name="language"
+                          value={codeWindow.language}
+                          onChange={handleCodeWindowChange}
+                          disabled={saving}
+                          className={inputClass}
+                        >
+                          <option value="jsx">JSX</option>
+                          <option value="javascript">JavaScript</option>
+                          <option value="typescript">TypeScript</option>
+                          <option value="python">Python</option>
+                          <option value="java">Java</option>
+                          <option value="php">PHP</option>
+                          <option value="html">HTML</option>
+                          <option value="css">CSS</option>
+                          <option value="json">JSON</option>
+                          <option value="bash">Bash</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className={labelClass}>
+                        Code Content
+                      </label>
+
+                      <textarea
+                        name="code"
+                        value={codeWindow.code}
+                        onChange={handleCodeWindowChange}
+                        disabled={saving}
+                        rows={13}
+                        spellCheck="false"
+                        placeholder="Write or paste your code here..."
+                        className="w-full resize-y rounded-lg border border-slate-700 bg-slate-950 p-4 font-mono text-xs leading-6 text-green-300 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 sm:text-sm"
+                      />
+
+                      <p className="mt-1 text-xs text-gray-500">
+                        Paste your code here. Line breaks and indentation
+                        will be preserved in the homepage display.
+                      </p>
+                    </div>
+
+                    <div>
+                      <label className={labelClass}>
+                        Editor Status Message
+                      </label>
+
+                      <input
+                        type="text"
+                        name="status"
+                        value={codeWindow.status}
+                        onChange={handleCodeWindowChange}
+                        disabled={saving}
+                        placeholder="Ready to build something great."
+                        className={inputClass}
+                      />
+                    </div>
+
+                    {/* Live preview */}
+                    <div className="overflow-hidden rounded-xl border border-slate-700 bg-slate-950 shadow-lg">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <span className="h-3 w-3 rounded-full bg-red-500" />
+                          <span className="h-3 w-3 rounded-full bg-yellow-500" />
+                          <span className="h-3 w-3 rounded-full bg-green-500" />
+                          <span className="ml-2 text-xs text-slate-400">
+                            {codeWindow.filename || "untitled"}
+                          </span>
+                        </div>
+
+                        <span className="rounded-md bg-blue-500/10 px-2 py-1 text-xs uppercase text-blue-400">
+                          {codeWindow.language}
+                        </span>
+                      </div>
+
+                      <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-6 text-green-300 sm:text-sm">
+                        <code>
+                          {codeWindow.code || "// Your code preview will appear here"}
+                        </code>
+                      </pre>
+
+                      <div className="border-t border-slate-800 bg-blue-500/10 px-4 py-3 text-xs text-blue-400">
+                        ✓ {codeWindow.status || "Ready"}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Footer actions */}
+              <div className="flex flex-col-reverse gap-3 border-t border-gray-200 pt-4 dark:border-gray-800 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={closeModal}
                   disabled={saving}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                  className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
                   Cancel
                 </button>
@@ -465,7 +665,7 @@ function WebsiteContent() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                 >
                   <FaSave />
                   {saving

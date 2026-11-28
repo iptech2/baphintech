@@ -2,14 +2,13 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL:
+    import.meta.env.VITE_API_URL ||
+    "http://localhost:5000/api",
   withCredentials: true,
 });
 
-// Attach JWT to every request
+// Attach JWT and configure request content type.
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("baphin-token");
@@ -18,20 +17,30 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
+    // Let the browser/Axios generate the multipart boundary.
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
+      delete config.headers["content-type"];
+    } else if (
+      config.data &&
+      typeof config.data === "object" &&
+      !(config.data instanceof Blob)
+    ) {
+      config.headers["Content-Type"] = "application/json";
+    }
+
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Handle authentication failures
+// Handle authentication failures.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
     const message = error.response?.data?.message;
 
-    // Clear invalid or expired sessions.
-    // Do not automatically log out users for ordinary 403 responses.
     if (
       status === 401 &&
       (
@@ -43,7 +52,6 @@ api.interceptors.response.use(
       localStorage.removeItem("baphin-user");
       localStorage.removeItem("baphin-token");
 
-      // Redirect to login only if the user is not already there.
       if (
         window.location.pathname !== "/login" &&
         window.location.pathname !== "/register"

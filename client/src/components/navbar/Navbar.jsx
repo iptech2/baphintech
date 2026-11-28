@@ -10,6 +10,7 @@ import {
   FaSignOutAlt,
   FaTachometerAlt,
   FaEnvelope,
+  FaIdCard,
 } from "react-icons/fa";
 
 import api from "../../services/api";
@@ -79,6 +80,7 @@ function Navbar() {
     { name: "Services", path: "/services" },
     { name: "Projects", path: "/projects" },
     { name: "Blog", path: "/blog" },
+    { name: "Professional Profile", path: "/professional-profile", icon: <FaIdCard /> },
     { name: "Contact", path: "/contact" },
   ];
 
@@ -120,7 +122,7 @@ function Navbar() {
               key={link.path}
               to={link.path}
               className={({ isActive }) =>
-                `relative text-sm font-medium transition ${
+                `relative whitespace-nowrap text-sm font-medium transition ${
                   isActive
                     ? "text-blue-600"
                     : "text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
@@ -226,6 +228,11 @@ function Navbar() {
                   }`
                 }
               >
+                {link.icon && (
+                  <span className="mr-2 inline-flex">
+                    {link.icon}
+                  </span>
+                )}
                 {link.name}
               </NavLink>
             ))}

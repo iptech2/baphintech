@@ -19,6 +19,8 @@ import messageRoutes from "./routes/messageRoutes.js";
 import consultationRoutes from "./routes/consultationRoutes.js";
 import websiteContentRoutes from "./routes/websiteContentRoutes.js";
 import settingsRoutes from "./routes/settingsRoutes.js";
+import professionalDocumentRoutes from "./routes/professionalDocumentRoutes.js";
+import documentRequestRoutes from "./routes/documentRequestRoutes.js";
 
 dotenv.config();
 
@@ -118,6 +120,18 @@ app.use("/api/messages", messageRoutes);
 app.use("/api/consultations", consultationRoutes);
 app.use("/api/content", websiteContentRoutes);
 app.use("/api/settings", settingsRoutes);
+
+// Professional documents
+app.use(
+  "/api/professional-documents",
+  professionalDocumentRoutes
+);
+
+// Employer document requests
+app.use(
+  "/api/document-requests",
+  documentRequestRoutes
+);
 
 // Root route
 app.get("/", (req, res) => {

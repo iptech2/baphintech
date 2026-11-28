@@ -15,6 +15,8 @@ import BlogDetails from "./pages/Blog/BlogDetails";
 import Contact from "./pages/Contact/Contact";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
+import ProfessionalProfile from "./pages/ProfessionalProfile/ProfessionalProfile";
+import ProfessionalDocumentAccess from "./pages/ProfessionalProfile/ProfessionalDocumentAccess";
 import NotFound from "./pages/NotFound/NotFound";
 
 // Protected user pages
@@ -31,6 +33,7 @@ import CodeLibraryManagement from "./pages/Admin/CodeLibrary/CodeLibraryManageme
 import BlogManagement from "./pages/Admin/Blog/BlogManagement";
 import AdminServices from "./pages/Admin/Services/Services";
 import UsersManagement from "./pages/Admin/Users/Users";
+import ProfessionalProfileManagement from "./pages/Admin/ProfessionalProfile/ProfessionalProfileManagement";
 import MessagesManagement from "./pages/Admin/Messages/Messages";
 import ConsultationsManagement from "./pages/Admin/Consultations/Consultations";
 import WebsiteContent from "./pages/Admin/Content/WebsiteContent";
@@ -99,6 +102,26 @@ function App() {
         element={
           <MainLayout>
             <Contact />
+          </MainLayout>
+        }
+      />
+
+      {/* Public employer-facing professional profile */}
+      <Route
+        path="/professional-profile"
+        element={
+          <MainLayout>
+            <ProfessionalProfile />
+          </MainLayout>
+        }
+      />
+
+      {/* Secure employer document access */}
+      <Route
+        path="/professional-documents/access/:token"
+        element={
+          <MainLayout>
+            <ProfessionalDocumentAccess />
           </MainLayout>
         }
       />
@@ -173,23 +196,20 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
-
           <Route path="projects" element={<ProjectsManagement />} />
-
           <Route path="code-library" element={<CodeLibraryManagement />} />
-
           <Route path="blog" element={<BlogManagement />} />
-
           <Route path="services" element={<AdminServices />} />
-
           <Route path="users" element={<UsersManagement />} />
 
+          <Route
+            path="professional-profile"
+            element={<ProfessionalProfileManagement />}
+          />
+
           <Route path="messages" element={<MessagesManagement />} />
-
           <Route path="consultations" element={<ConsultationsManagement />} />
-
           <Route path="content" element={<WebsiteContent />} />
-
           <Route path="settings" element={<SettingsManagement />} />
         </Route>
       </Route>

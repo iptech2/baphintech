@@ -7,6 +7,7 @@ import {
   FaBlog,
   FaBriefcase,
   FaUsers,
+  FaIdCard,
   FaEnvelope,
   FaComments,
   FaGlobe,
@@ -22,6 +23,11 @@ const menuItems = [
   { name: "Blog", path: "/admin/blog", icon: FaBlog },
   { name: "Services", path: "/admin/services", icon: FaBriefcase },
   { name: "Users", path: "/admin/users", icon: FaUsers },
+  {
+    name: "Professional Profile",
+    path: "/admin/professional-profile",
+    icon: FaIdCard,
+  },
   { name: "Messages", path: "/admin/messages", icon: FaEnvelope },
   { name: "Consultations", path: "/admin/consultations", icon: FaComments },
   { name: "Website Content", path: "/admin/content", icon: FaGlobe },
@@ -50,7 +56,9 @@ function AdminSidebar({ isOpen, onClose }) {
             <h2 className="text-xl font-bold tracking-wide">
               Baphin <span className="text-blue-500">Tech</span>
             </h2>
-            <p className="mt-1 text-xs text-slate-400">Administration Panel</p>
+            <p className="mt-1 text-xs text-slate-400">
+              Administration Panel
+            </p>
           </div>
 
           <button

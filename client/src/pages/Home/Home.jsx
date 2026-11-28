@@ -13,6 +13,53 @@ import {
 
 import api from "../../services/api";
 
+// Default homepage code window
+const defaultCodeWindow = {
+  filename: "bonetech.jsx",
+  language: "jsx",
+  code: `// Building the future with technology
+
+const company = {
+  name: "BONETECH",
+  fullName: "Baphin Open Network Entrepreneur",
+  focus: "Digital Solutions",
+  mission: "Innovate • Develop • Transform"
+};
+
+return buildSolutions();`,
+  status: "Ready to build something great.",
+};
+
+// Syntax highlighting while preserving the original editor colours
+const highlightCode = (code) => {
+  const tokenPattern =
+    /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|return|function|async|await|new|class|if|else|import|from|export|default|true|false|null|undefined|try|catch|throw|this)\b|\b[A-Za-z_$][\w$]*(?=\s*\()|\b\d+(?:\.\d+)?\b)/g;
+
+  return code.split(tokenPattern).filter((part) => part !== "").map((part, index) => {
+    let className = "text-slate-200";
+
+    if (/^(\/\/|\/\*)/.test(part)) {
+      className = "text-slate-500";
+    } else if (/^("|'|`)/.test(part)) {
+      className = "text-green-400";
+    } else if (
+      /^(const|let|var|return|function|async|await|new|class|if|else|import|from|export|default|true|false|null|undefined|try|catch|throw|this)$/.test(part)
+    ) {
+      className = "text-purple-400";
+    } else if (/^\d/.test(part)) {
+      className = "text-orange-400";
+    } else if (/^[A-Za-z_$][\w$]*$/.test(part)) {
+      className = "text-blue-400";
+    }
+
+    return (
+      <span key={index} className={className}>
+        {part}
+      </span>
+    );
+  });
+};
+
 function Home() {
   const [websiteContent, setWebsiteContent] = useState([]);
 
@@ -46,6 +93,25 @@ function Home() {
   const servicesContent = getSection("services");
   const technologiesContent = getSection("technologies");
   const cta = getSection("cta");
+
+  // Use saved Hero code window content, with default fallbacks
+  const savedCodeWindow = hero?.content?.codeWindow || {};
+
+  const codeWindow = {
+    ...defaultCodeWindow,
+    ...savedCodeWindow,
+    filename:
+      savedCodeWindow.filename || defaultCodeWindow.filename,
+    language:
+      savedCodeWindow.language || defaultCodeWindow.language,
+    code:
+      typeof savedCodeWindow.code === "string" &&
+      savedCodeWindow.code.trim()
+        ? savedCodeWindow.code
+        : defaultCodeWindow.code,
+    status:
+      savedCodeWindow.status || defaultCodeWindow.status,
+  };
 
   const services = [
     {
@@ -88,24 +154,26 @@ function Home() {
   ];
 
   return (
-    <div>
+    <div className="w-full overflow-hidden">
       {/* ================= HERO ================= */}
       <section className="relative overflow-hidden bg-slate-950 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.20),transparent_35%)]" />
 
-        <div className="relative mx-auto grid min-h-[calc(100vh-73px)] max-w-7xl items-center gap-16 px-6 py-20 lg:grid-cols-2 lg:py-24">
+        <div className="relative mx-auto grid min-h-[calc(100vh-73px)] w-full max-w-7xl items-center gap-10 px-4 py-14 sm:gap-16 sm:px-6 sm:py-20 lg:grid-cols-2 lg:py-24">
+
           {/* Hero Text */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
+            className="min-w-0"
           >
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-sm text-blue-300">
-              <span className="h-2 w-2 rounded-full bg-blue-400" />
+            <div className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-xs text-blue-300 sm:text-sm">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-blue-400" />
               Innovate • Develop • Transform
             </div>
 
-            <h1 className="max-w-3xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+            <h1 className="max-w-3xl break-words text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
               {hero?.title ? (
                 hero.title
               ) : (
@@ -120,20 +188,20 @@ function Home() {
             </h1>
 
             {hero?.subtitle && (
-              <p className="mt-5 text-xl font-semibold text-blue-400">
+              <p className="mt-5 text-lg font-semibold text-blue-400 sm:text-xl">
                 {hero.subtitle}
               </p>
             )}
 
-            <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-300">
+            <p className="mt-7 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
               {hero?.description ||
                 "BONETECH (Baphin Open Network Entrepreneur) is a technology brand focused on building practical, scalable and user-friendly digital solutions for businesses and individuals."}
             </p>
 
-            <div className="mt-9 flex flex-wrap gap-4">
+            <div className="mt-9 flex flex-wrap gap-3 sm:gap-4">
               <Link
                 to={hero?.buttonLink || "/projects"}
-                className="group inline-flex items-center gap-3 rounded-xl bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-xl shadow-blue-600/20 transition hover:-translate-y-1 hover:bg-blue-700"
+                className="group inline-flex items-center gap-3 rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-semibold text-white shadow-xl shadow-blue-600/20 transition hover:-translate-y-1 hover:bg-blue-700 sm:px-6 sm:text-base"
               >
                 {hero?.buttonText || "Explore Our Work"}
                 <FaArrowRight className="transition group-hover:translate-x-1" />
@@ -141,25 +209,25 @@ function Home() {
 
               <Link
                 to="/contact"
-                className="rounded-xl border border-slate-700 px-6 py-3.5 font-semibold text-white transition hover:border-blue-500 hover:bg-slate-900"
+                className="rounded-xl border border-slate-700 px-5 py-3.5 text-sm font-semibold text-white transition hover:border-blue-500 hover:bg-slate-900 sm:px-6 sm:text-base"
               >
                 Let's Work Together
               </Link>
             </div>
 
-            <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-sm text-slate-400">
+            <div className="mt-12 flex flex-wrap gap-x-6 gap-y-3 text-xs text-slate-400 sm:gap-x-8 sm:text-sm">
               <span className="flex items-center gap-2">
-                <FaCheckCircle className="text-blue-500" />
+                <FaCheckCircle className="shrink-0 text-blue-500" />
                 Responsive Solutions
               </span>
 
               <span className="flex items-center gap-2">
-                <FaCheckCircle className="text-blue-500" />
+                <FaCheckCircle className="shrink-0 text-blue-500" />
                 Modern Technologies
               </span>
 
               <span className="flex items-center gap-2">
-                <FaCheckCircle className="text-blue-500" />
+                <FaCheckCircle className="shrink-0 text-blue-500" />
                 Client Focused
               </span>
             </div>
@@ -170,83 +238,36 @@ function Home() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="hidden lg:block"
+            className="block w-full min-w-0"
           >
             {hero?.image ? (
               <div className="overflow-hidden rounded-2xl border border-slate-800 shadow-2xl shadow-blue-950/30">
                 <img
                   src={hero.image}
                   alt="BONETECH digital solutions"
-                  className="h-[430px] w-full object-cover"
+                  className="h-64 w-full object-cover sm:h-[430px]"
                 />
               </div>
             ) : (
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3 shadow-2xl shadow-blue-950/30">
-                <div className="rounded-xl border border-slate-800 bg-slate-950">
-                  <div className="flex items-center gap-2 border-b border-slate-800 px-5 py-4">
-                    <span className="h-3 w-3 rounded-full bg-red-500" />
-                    <span className="h-3 w-3 rounded-full bg-yellow-500" />
-                    <span className="h-3 w-3 rounded-full bg-green-500" />
+              <div className="w-full min-w-0 rounded-2xl border border-slate-800 bg-slate-900 p-2 shadow-2xl shadow-blue-950/30 sm:p-3">
+                <div className="min-w-0 rounded-xl border border-slate-800 bg-slate-950">
+                  <div className="flex items-center gap-2 border-b border-slate-800 px-3 py-4 sm:px-5">
+                    <span className="h-3 w-3 shrink-0 rounded-full bg-red-500" />
+                    <span className="h-3 w-3 shrink-0 rounded-full bg-yellow-500" />
+                    <span className="h-3 w-3 shrink-0 rounded-full bg-green-500" />
 
-                    <span className="ml-4 text-xs text-slate-500">
-                      bonetech.jsx
+                    <span className="ml-2 min-w-0 truncate text-xs text-slate-500 sm:ml-4">
+                      {codeWindow.filename}
                     </span>
                   </div>
 
-                  <div className="p-7 font-mono text-sm leading-8">
-                    <p className="text-slate-500">
-                      // Building the future with technology
-                    </p>
+                  <div className="min-w-0 overflow-x-auto p-3 font-mono text-xs leading-7 sm:p-7 sm:text-sm sm:leading-8">
+                    <pre className="whitespace-pre">
+                      <code>{highlightCode(codeWindow.code)}</code>
+                    </pre>
 
-                    <p className="mt-3">
-                      <span className="text-purple-400">const</span>{" "}
-                      <span className="text-blue-400">company</span>{" "}
-                      = {"{"}
-                    </p>
-
-                    <p className="pl-6">
-                      name:{" "}
-                      <span className="text-green-400">
-                        "BONETECH"
-                      </span>
-                      ,
-                    </p>
-
-                    <p className="pl-6">
-                      fullName:{" "}
-                      <span className="text-green-400">
-                        "Baphin Open Network Entrepreneur"
-                      </span>
-                      ,
-                    </p>
-
-                    <p className="pl-6">
-                      focus:{" "}
-                      <span className="text-green-400">
-                        "Digital Solutions"
-                      </span>
-                      ,
-                    </p>
-
-                    <p className="pl-6">
-                      mission:{" "}
-                      <span className="text-green-400">
-                        "Innovate • Develop • Transform"
-                      </span>
-                    </p>
-
-                    <p>{"}"}</p>
-
-                    <p className="mt-5">
-                      <span className="text-purple-400">return</span>{" "}
-                      <span className="text-blue-400">
-                        buildSolutions
-                      </span>
-                      ();
-                    </p>
-
-                    <div className="mt-6 rounded-lg bg-blue-500/10 p-4 text-blue-400">
-                      ✓ Ready to build something great.
+                    <div className="mt-6 rounded-lg bg-blue-500/10 p-3 text-blue-400 sm:p-4">
+                      ✓ {codeWindow.status}
                     </div>
                   </div>
                 </div>
@@ -257,14 +278,14 @@ function Home() {
       </section>
 
       {/* ================= SERVICES ================= */}
-      <section className="bg-white py-24 dark:bg-slate-900">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="bg-white py-16 dark:bg-slate-900 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="max-w-2xl">
             <p className="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">
               What We Do
             </p>
 
-            <h2 className="mt-4 text-4xl font-bold tracking-tight text-slate-900 dark:text-white md:text-5xl">
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl md:text-5xl">
               {servicesContent?.title ||
                 "Technology solutions built for real needs."}
             </h2>
@@ -289,7 +310,7 @@ function Home() {
                     duration: 0.5,
                     delay: index * 0.1,
                   }}
-                  className="group rounded-2xl border border-slate-200 bg-slate-50 p-7 transition duration-300 hover:-translate-y-2 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-blue-900 dark:hover:shadow-none"
+                  className="group rounded-2xl border border-slate-200 bg-slate-50 p-6 transition duration-300 hover:-translate-y-2 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-blue-900 dark:hover:shadow-none sm:p-7"
                 >
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600">
                     <Icon size={21} />
@@ -318,13 +339,13 @@ function Home() {
       </section>
 
       {/* ================= TECHNOLOGIES ================= */}
-      <section className="bg-slate-50 py-20 dark:bg-slate-950">
-        <div className="mx-auto max-w-7xl px-6 text-center">
+      <section className="bg-slate-50 py-16 dark:bg-slate-950 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
           <p className="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">
             Technology Stack
           </p>
 
-          <h2 className="mt-4 text-3xl font-bold text-slate-900 dark:text-white md:text-4xl">
+          <h2 className="mt-4 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">
             {technologiesContent?.title ||
               "Tools We Use to Build Solutions"}
           </h2>
@@ -339,7 +360,7 @@ function Home() {
             {technologies.map((technology) => (
               <span
                 key={technology}
-                className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                className="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 sm:px-5"
               >
                 {technology}
               </span>
@@ -349,13 +370,13 @@ function Home() {
       </section>
 
       {/* ================= CTA ================= */}
-      <section className="bg-blue-600 py-20 text-white">
-        <div className="mx-auto max-w-5xl px-6 text-center">
-          <h2 className="text-4xl font-bold tracking-tight md:text-5xl">
+      <section className="bg-blue-600 py-16 text-white sm:py-20">
+        <div className="mx-auto max-w-5xl px-4 text-center sm:px-6">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
             {cta?.title || "Have a technology idea?"}
           </h2>
 
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-blue-100">
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-blue-100 sm:text-lg sm:leading-8">
             {cta?.description ||
               "Whether you need a website, application, cloud solution or ICT consultation, let's discuss how technology can help you achieve your goals."}
           </p>
